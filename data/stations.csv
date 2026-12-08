@@ -1,0 +1,186 @@
+code,name,lat,lon,lines,is_lrt,is_interchange,osm_spread_m
+BP10,Fajar,1.384593,103.770875,BP,True,False,2
+BP11,Segar,1.387786,103.76958,BP,True,False,2
+BP12,Jelapang,1.386694,103.764514,BP,True,False,2
+BP13,Senja,1.382678,103.762382,BP,True,False,2
+BP2,South View,1.380272,103.745283,BP,True,False,2
+BP3,Keat Hong,1.378603,103.749034,BP,True,False,3
+BP4,Teck Whye,1.37667,103.753635,BP,True,False,2
+BP5,Phoenix,1.378616,103.757998,BP,True,False,2
+BP6/DT1,Bukit Panjang,1.377929,103.763088,BP/DT,False,True,217
+BP7,Petir,1.377765,103.766629,BP,True,False,2
+BP8,Pending,1.37616,103.77126,BP,True,False,4
+BP9,Bangkit,1.380036,103.77265,BP,True,False,2
+CC10/DT26,MacPherson,1.326231,103.88956,CC/DT,False,True,0
+CC11,Tai Seng,1.335401,103.888209,CC,False,False,0
+CC12,Bartley,1.342907,103.879704,CC,False,False,0
+CC14,Lorong Chuan,1.351598,103.863958,CC,False,False,0
+CC16,Marymount,1.34863,103.839545,CC,False,False,0
+CC17/TE9,Caldecott,1.337367,103.839814,CC/TE,False,True,0
+CC19/DT9,Botanic Gardens,1.322103,103.815647,CC/DT,False,True,0
+CC2,Bras Basah,1.296876,103.850895,CC,False,False,0
+CC20,Farrer Road,1.317455,103.807489,CC,False,False,0
+CC21,Holland Village,1.311731,103.79641,CC,False,False,0
+CC23,one-north,1.29965,103.787387,CC,False,False,0
+CC24,Kent Ridge,1.29328,103.784681,CC,False,False,0
+CC25,Haw Par Villa,1.282469,103.781768,CC,False,False,0
+CC26,Pasir Panjang,1.2762,103.791354,CC,False,False,0
+CC27,Labrador Park,1.272251,103.802995,CC,False,False,0
+CC28,Telok Blangah,1.27089,103.809874,CC,False,False,0
+CC3,Esplanade,1.293441,103.855528,CC,False,False,0
+CC30,Keppel,1.270462,103.830708,CC,False,False,0
+CC31,Cantonment,1.273107,103.837062,CC,False,False,0
+CC32,Prince Edward Road,1.273286,103.8471,CC,False,False,0
+CC34/DT16,Bayfront,1.282602,103.859681,CC/DT,False,True,0
+CC4/DT15,Promenade,1.293114,103.860565,CC/DT,False,True,0
+CC5,Nicoll Highway,1.299838,103.863866,CC,False,False,0
+CC6,Stadium,1.302872,103.875351,CC,False,False,0
+CC7,Mountbatten,1.306393,103.882442,CC,False,False,0
+CC8,Dakota,1.308432,103.888616,CC,False,False,0
+CG1/DT35,Expo,1.335077,103.96266,CG/DT,False,True,0
+CG2,Changi Airport,1.357573,103.988532,CG,False,False,0
+DT10,Stevens,1.319976,103.825763,DT,False,False,0
+DT13,Rochor,1.303943,103.852465,DT,False,False,0
+DT17,Downtown,1.279511,103.852791,DT,False,False,0
+DT18,Telok Ayer,1.282355,103.848275,DT,False,False,0
+DT2,Cashew,1.36936,103.76473,DT,False,False,0
+DT20,Fort Canning,1.292488,103.844346,DT,False,False,0
+DT21,Bencoolen,1.29852,103.85028,DT,False,False,0
+DT22,Jalan Besar,1.305374,103.855563,DT,False,False,0
+DT23,Bendemeer,1.313636,103.862725,DT,False,False,0
+DT24,Geylang Bahru,1.321505,103.871959,DT,False,False,0
+DT25,Mattar,1.326848,103.88334,DT,False,False,0
+DT27,Ubi,1.329941,103.899249,DT,False,False,0
+DT28,Kaki Bukit,1.335069,103.908372,DT,False,False,0
+DT29,Bedok North,1.334599,103.918312,DT,False,False,0
+DT3,Hillview,1.362349,103.767463,DT,False,False,0
+DT30,Bedok Reservoir,1.336604,103.932465,DT,False,False,0
+DT31,Tampines West,1.345703,103.938528,DT,False,False,0
+DT33,Tampines East,1.355994,103.954731,DT,False,False,0
+DT34,Upper Changi,1.341902,103.96147,DT,False,False,0
+DT4,Hume,1.354468,103.769124,DT,False,False,0
+DT5,Beauty World,1.341091,103.775878,DT,False,False,0
+DT6,King Albert Park,1.335663,103.783826,DT,False,False,0
+DT7,Sixth Avenue,1.331095,103.797246,DT,False,False,0
+DT8,Tan Kah Kee,1.325903,103.80726,DT,False,False,0
+EW1,Pasir Ris,1.37124,103.949416,EW,False,False,0
+EW10,Kallang,1.311467,103.871339,EW,False,False,0
+EW11,Lavender,1.307361,103.862774,EW,False,False,0
+EW12/DT14,Bugis,1.299946,103.856275,DT/EW,False,True,0
+EW14/NS26,Raffles Place,1.284373,103.851615,EW/NS,False,True,101
+EW15,Tanjong Pagar,1.27661,103.845712,EW,False,False,0
+EW16/NE3/TE17,Outram Park,1.280694,103.839255,EW/NE/TE,False,True,0
+EW17,Tiong Bahru,1.286132,103.826956,EW,False,False,0
+EW18,Redhill,1.289635,103.816769,EW,False,False,0
+EW19,Queenstown,1.294623,103.806037,EW,False,False,0
+EW2/DT32,Tampines,1.354229,103.944083,DT/EW,False,True,0
+EW20,Commonwealth,1.302443,103.798308,EW,False,False,0
+EW21/CC22,Buona Vista,1.306626,103.790345,CC/EW,False,True,0
+EW22,Dover,1.311416,103.778611,EW,False,False,0
+EW23,Clementi,1.316134,103.765904,EW,False,False,0
+EW24/NS1,Jurong East,1.333108,103.742294,EW/NS,False,True,0
+EW25,Chinese Garden,1.342414,103.732547,EW,False,False,0
+EW26,Lakeside,1.34425,103.720693,EW,False,False,0
+EW27,Boon Lay,1.33855,103.705812,EW,False,False,0
+EW28,Pioneer,1.337588,103.69741,EW,False,False,0
+EW29,Joo Koon,1.327735,103.678222,EW,False,False,0
+EW3,Simei,1.343188,103.953371,EW,False,False,0
+EW30,Gul Circle,1.319635,103.660655,EW,False,False,0
+EW31,Tuas Crescent,1.321158,103.648906,EW,False,False,0
+EW32,Tuas West Road,1.330052,103.639569,EW,False,False,0
+EW33,Tuas Link,1.340294,103.636772,EW,False,False,0
+EW4,Tanah Merah,1.327204,103.946592,EW,False,False,0
+EW5,Bedok,1.323967,103.930218,EW,False,False,0
+EW6,Kembangan,1.321032,103.912927,EW,False,False,0
+EW7,Eunos,1.319802,103.902889,EW,False,False,0
+EW8/CC9,Paya Lebar,1.317498,103.892657,CC/EW,False,True,0
+EW9,Aljunied,1.316452,103.882909,EW,False,False,0
+NE1/CC29,HarbourFront,1.265362,103.821552,CC/NE,False,True,0
+NE10,Potong Pasir,1.331433,103.869039,NE,False,False,0
+NE11,Woodleigh,1.339202,103.870752,NE,False,False,0
+NE12/CC13,Serangoon,1.349806,103.872678,CC/NE,False,True,0
+NE13,Kovan,1.36021,103.885,NE,False,False,0
+NE14,Hougang,1.370778,103.891242,NE,False,False,0
+NE15,Buangkok,1.382974,103.893135,NE,False,False,0
+NE16/STC,Sengkang,1.391699,103.895483,NE/STC,False,True,0
+NE17/PTC,Punggol,1.405258,103.902491,NE/PTC,False,True,22
+NE18,Punggol Coast,1.414966,103.910117,NE,False,False,0
+NE4/DT19,Chinatown,1.284688,103.844135,DT/NE,False,True,0
+NE5,Clarke Quay,1.28826,103.846598,NE,False,False,0
+NE7/DT12,Little India,1.30688,103.849174,DT/NE,False,True,0
+NE8,Farrer Park,1.31249,103.854338,NE,False,False,0
+NE9,Boon Keng,1.319132,103.861555,NE,False,False,0
+NS10,Admiralty,1.440637,103.800959,NS,False,False,0
+NS11,Sembawang,1.449093,103.820056,NS,False,False,0
+NS12,Canberra,1.443213,103.82963,NS,False,False,0
+NS13,Yishun,1.429384,103.835028,NS,False,False,0
+NS14,Khatib,1.41736,103.833018,NS,False,False,0
+NS15,Yio Chu Kang,1.38179,103.844936,NS,False,False,0
+NS16,Ang Mo Kio,1.37008,103.849523,NS,False,False,0
+NS17/CC15,Bishan,1.350989,103.849039,CC/NS,False,True,0
+NS18,Braddell,1.340302,103.846923,NS,False,False,0
+NS19,Toa Payoh,1.332617,103.847141,NS,False,False,0
+NS2,Bukit Batok,1.349057,103.749591,NS,False,False,0
+NS20,Novena,1.320516,103.843871,NS,False,False,0
+NS21/DT11,Newton,1.313064,103.83784,DT/NS,False,True,0
+NS23,Somerset,1.30033,103.839134,NS,False,False,0
+NS24/NE6/CC1,Dhoby Ghaut,1.299602,103.845554,CC/NE/NS,False,True,0
+NS25/EW13,City Hall,1.293047,103.852618,EW/NS,False,True,0
+NS27/CC33/TE20,Marina Bay,1.27557,103.855014,CC/NS/TE,False,True,49
+NS28,Marina South Pier,1.271446,103.86282,NS,False,False,0
+NS3,Bukit Gombak,1.358893,103.751825,NS,False,False,0
+NS4/BP1,Choa Chu Kang,1.38473,103.744517,BP/NS,False,True,69
+NS5,Yew Tee,1.397461,103.747401,NS,False,False,0
+NS7,Kranji,1.425219,103.761989,NS,False,False,0
+NS8,Marsiling,1.43257,103.774124,NS,False,False,0
+NS9/TE2,Woodlands,1.43591,103.787462,NS/TE,False,True,0
+PE1,Cove,1.399461,103.905798,PE,True,False,7
+PE2,Meridian,1.396937,103.908883,PE,True,False,5
+PE3,Coral Edge,1.39385,103.912667,PE,True,False,6
+PE4,Riviera,1.394546,103.91615,PE,True,False,6
+PE5,Kadaloor,1.399549,103.916508,PE,True,False,5
+PE6,Oasis,1.40229,103.912734,PE,True,False,6
+PE7,Damai,1.405241,103.908618,PE,True,False,5
+PW1,Sam Kee,1.409718,103.904884,PW,True,False,5
+PW2,Teck Lee,1.412782,103.906589,PW,True,False,6
+PW3,Punggol Point,1.416852,103.906651,PW,True,False,5
+PW4,Samudera,1.415895,103.902146,PW,True,False,8
+PW5,Nibong,1.411864,103.900353,PW,True,False,6
+PW6,Sumang,1.408463,103.898564,PW,True,False,7
+PW7,Soo Teck,1.405332,103.897268,PW,True,False,7
+SE1,Compassvale,1.394518,103.900435,SE,True,False,0
+SE2,Rumbia,1.391475,103.905973,SE,True,False,0
+SE3,Bakau,1.388008,103.905418,SE,True,False,0
+SE4,Kangkar,1.383929,103.902206,SE,True,False,0
+SE5,Ranggung,1.384046,103.897361,SE,True,False,0
+SW1,Cheng Lim,1.396292,103.89379,SW,True,False,0
+SW2,Farmway,1.397195,103.889224,SW,True,False,0
+SW3,Kupang,1.398204,103.881246,SW,True,False,0
+SW4,Thanggam,1.397333,103.875634,SW,True,False,0
+SW5,Fernvale,1.391904,103.876279,SW,True,False,0
+SW6,Layar,1.392085,103.880032,SW,True,False,0
+SW7,Tongkang,1.389408,103.885827,SW,True,False,0
+SW8,Renjong,1.386729,103.890533,SW,True,False,0
+TE1,Woodlands North,1.448289,103.785712,TE,False,False,0
+TE11,Stevens,1.319976,103.825763,TE,False,False,0
+TE12,Napier,1.306715,103.819149,TE,False,False,0
+TE13,Orchard Boulevard,1.303188,103.823867,TE,False,False,0
+TE14/NS22,Orchard,1.303126,103.831416,NS/TE,False,True,0
+TE15,Great World,1.294615,103.833341,TE,False,False,0
+TE16,Havelock,1.288549,103.833674,TE,False,False,0
+TE18,Maxwell,1.280622,103.843882,TE,False,False,0
+TE19,Shenton Way,1.277534,103.850919,TE,False,False,0
+TE22,Gardens by the Bay,1.279231,103.867945,TE,False,False,0
+TE23,Tanjong Rhu,1.297343,103.873459,TE,False,False,0
+TE24,Katong Park,1.29796,103.886218,TE,False,False,0
+TE25,Tanjong Katong,1.299594,103.897378,TE,False,False,0
+TE26,Marine Parade,1.303709,103.907073,TE,False,False,0
+TE27,Marine Terrace,1.306605,103.915061,TE,False,False,0
+TE28,Siglap,1.309591,103.930024,TE,False,False,0
+TE29,Bayshore,1.312834,103.942309,TE,False,False,0
+TE3,Woodlands South,1.426733,103.79378,TE,False,False,0
+TE4,Springleaf,1.398167,103.817858,TE,False,False,0
+TE5,Lentor,1.384749,103.83637,TE,False,False,0
+TE6,Mayflower,1.372232,103.836895,TE,False,False,0
+TE7,Bright Hill,1.363063,103.834818,TE,False,False,0
+TE8,Upper Thomson,1.354569,103.832827,TE,False,False,0

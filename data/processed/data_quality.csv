@@ -1,0 +1,6 @@
+check_name,n
+node null/negative,0
+node duplicate keys,0
+od null/non-positive,0
+od self-trips (origin = dest),0
+node station-hours missing (of 185 x 20 x 2 x 3),65

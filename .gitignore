@@ -1,0 +1,7 @@
+# Raw LTA DataMall extracts (~39 MB each) - download them yourself, see README
+transport_node_train_*/
+origin_destination_train_*/
+*.zip
+.venv/
+__pycache__/
+.ipynb_checkpoints/

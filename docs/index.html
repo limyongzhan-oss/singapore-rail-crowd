@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore Rail Pulse</title>
+<meta name="description" content="Hour-by-hour MRT and LRT tap-in / tap-out flows across 185 Singapore stations, Aug to Oct 2026 (LTA DataMall).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6;
+  --in: #2a78d6; --out: #e34948;
+  --div-n3: #184f95; --div-n2: #3987e5; --div-n1: #9ec5f4; --div-0: #f0efec;
+  --div-p1: #f3b6b1; --div-p2: #e34948; --div-p3: #a3292a;
+  --c-res: #2a78d6; --c-work: #eb6834; --c-city: #1baf7a; --c-mixed: #a8a69e;
+  --dot-ring: #fcfcfb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5;
+    --in: #3987e5; --out: #e66767;
+    --div-n3: #1c5cab; --div-n2: #3987e5; --div-n1: #86b6ef; --div-0: #383835;
+    --div-p1: #b65454; --div-p2: #e66767; --div-p3: #f3a3a0;
+    --c-res: #3987e5; --c-work: #d95926; --c-city: #199e70; --c-mixed: #6f6e68;
+    --dot-ring: #1a1a19;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5;
+  --in: #3987e5; --out: #e66767;
+  --div-n3: #1c5cab; --div-n2: #3987e5; --div-n1: #86b6ef; --div-0: #383835;
+  --div-p1: #b65454; --div-p2: #e66767; --div-p3: #f3a3a0;
+  --c-res: #3987e5; --c-work: #d95926; --c-city: #199e70; --c-mixed: #6f6e68;
+  --dot-ring: #1a1a19;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 14px 16px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 4px 16px 10px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:focus-visible, select:focus-visible, input:focus-visible, .leg-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.ctl { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+select, input[type=search] { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); }
+input[type=search] { width: 170px; }
+.layout { display: grid; grid-template-columns: 1fr 360px; gap: 12px; padding: 0 16px 16px; height: calc(100vh - 110px); min-height: 560px; }
+.mapcol { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+#map { flex: 1; border-radius: 12px; border: 1px solid var(--ring); min-height: 300px; background: var(--surface); }
+.leaflet-container { font: inherit; }
+.timeline { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 10px 12px 8px; }
+.tl-top { display: flex; align-items: center; gap: 12px; }
+#play { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ring); background: var(--ink); color: var(--surface); cursor: pointer; font-size: 13px; flex: none; }
+.hourlabel { font-size: 22px; font-weight: 650; min-width: 64px; font-variant-numeric: tabular-nums; }
+.hourstat { color: var(--ink-2); font-size: 12px; }
+.hourstat b { color: var(--ink); font-size: 14px; }
+#strip { display: block; width: 100%; height: 44px; margin-top: 6px; cursor: pointer; }
+#hour { width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px; overflow: auto; min-height: 0; }
+.panel h2 { font-size: 16px; margin: 0 0 2px; }
+.panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.kpi { border: 1px solid var(--ring); border-radius: 8px; padding: 6px 8px; }
+.kpi .v { font-size: 16px; font-weight: 650; }
+.kpi .l { font-size: 11px; color: var(--muted); }
+.tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--ring); color: var(--ink-2); margin-right: 4px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+.legendbox { position: absolute; z-index: 500; left: 10px; bottom: 10px; background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 8px 10px; font-size: 12px; max-width: 250px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.legendbox .t { font-weight: 600; margin-bottom: 4px; }
+.leg-item { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 1px 2px; border-radius: 4px; color: var(--ink-2); }
+.leg-item[aria-pressed="false"] { opacity: .35; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ramp { display: flex; height: 10px; border-radius: 3px; overflow: hidden; margin: 4px 0 2px; }
+.ramp span { flex: 1; }
+.ramp-l { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+.tip { position: fixed; pointer-events: none; z-index: 1000; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
+.tip b { font-size: 14px; }
+.tip .s { color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { text-align: left; padding: 4px 4px; border-bottom: 1px solid var(--grid); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--grid); }
+details { margin-top: 14px; color: var(--ink-2); font-size: 12px; }
+summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.muted { color: var(--muted); }
+.mapwrap { position: relative; flex: 1; display: flex; min-height: 0; }
+.layout > *, .mapcol > * { min-width: 0; }
+.basemap { filter: grayscale(1) contrast(.9) opacity(.55); }
+:root[data-theme="dark"] .basemap { filter: grayscale(1) invert(1) brightness(.75) contrast(.9) opacity(.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .basemap { filter: grayscale(1) invert(1) brightness(.75) contrast(.9) opacity(.6); } }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; height: auto; }
+  .mapcol { height: 72vh; min-height: 460px; }
+  input[type=search] { width: 140px; }
+  .legendbox { max-width: 190px; font-size: 11px; padding: 6px 8px; bottom: 24px; }
+  .hourlabel { font-size: 18px; min-width: 52px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Singapore Rail Pulse</h1>
+  <span class="sub">Hourly tap-ins and tap-outs at 185 MRT/LRT stations · monthly totals · LTA DataMall, Aug–Oct 2026</span>
+</header>
+
+<div class="controls" role="toolbar" aria-label="Filters">
+  <label class="ctl">Month <select id="month"></select></label>
+  <div class="seg" id="daytype" role="group" aria-label="Day type"></div>
+  <div class="seg" id="layer" role="group" aria-label="Map layer">
+    <button data-v="crowd">Crowd</button>
+    <button data-v="flow">Home vs work</button>
+    <button data-v="type">Station types</button>
+  </div>
+  <div class="seg" id="measure" role="group" aria-label="Measure">
+    <button data-v="total">In + out</button>
+    <button data-v="in">Tap-in</button>
+    <button data-v="out">Tap-out</button>
+  </div>
+  <label class="ctl">Station <input id="search" type="search" list="stationlist" placeholder="e.g. Raffles Place"></label>
+  <datalist id="stationlist"></datalist>
+</div>
+
+<div class="layout">
+  <div class="mapcol">
+    <div class="mapwrap">
+      <div id="map" aria-label="Map of station volumes"></div>
+      <div class="legendbox" id="legend"></div>
+      <div class="tip" id="tip" role="status"></div>
+    </div>
+    <div class="timeline">
+      <div class="tl-top">
+        <button id="play" aria-label="Play through the day">▶</button>
+        <div class="hourlabel" id="hourlabel">08:00</div>
+        <div class="hourstat" id="hourstat"></div>
+      </div>
+      <svg id="strip" role="img" aria-label="Network-wide taps by hour"></svg>
+      <input id="hour" type="range" min="0" max="19" step="1" aria-label="Hour of day">
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(async function () {
+  const D = await (await fetch('data/rail.json')).json();
+  const H = D.hours, S = D.stations;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+  const fmtFull = n => n.toLocaleString('en-SG');
+  const hh = h => String(h).padStart(2, '0') + ':00';
+
+  // Cluster -> visual. Three validated hues + neutral grey; Industrial shares the
+  // "work" hue with Office hub and is told apart by a square marker.
+  const CLUSTER_STYLE = {
+    'Residential': { col: '--c-res', shape: 'circle' },
+    'Office hub': { col: '--c-work', shape: 'circle' },
+    'Industrial shift hub': { col: '--c-work', shape: 'square' },
+    'City centre, all-day': { col: '--c-city', shape: 'circle' },
+    'Balanced mixed-use': { col: '--c-mixed', shape: 'circle' },
+  };
+  const clusterById = Object.fromEntries(D.clusters.map(c => [c.id, c]));
+
+  const st = { m: D.months.length - 1, d: 0, h: H.indexOf(8), layer: 'flow', measure: 'total', sel: null, hidden: new Set() };
+  // Shareable state in the URL hash, e.g. #m=202608&d=WE&h=18&layer=type&s=EW14/NS26
+  (function readHash() {
+    const q = new URLSearchParams(location.hash.slice(1));
+    const mi = D.months.findIndex(x => x.id === q.get('m')); if (mi >= 0) st.m = mi;
+    const di = D.day_types.findIndex(x => x.id === q.get('d')); if (di >= 0) st.d = di;
+    const hi = H.indexOf(+q.get('h')); if (q.has('h') && hi >= 0) st.h = hi;
+    if (['crowd', 'flow', 'type'].includes(q.get('layer'))) st.layer = q.get('layer');
+    if (['total', 'in', 'out'].includes(q.get('measure'))) st.measure = q.get('measure');
+    const si = S.findIndex(x => x.code === q.get('s')); if (si >= 0) st.sel = si;
+  })();
+  function writeHash() {
+    const q = new URLSearchParams({ m: D.months[st.m].id, d: D.day_types[st.d].id, h: H[st.h], layer: st.layer });
+    if (st.layer === 'crowd') q.set('measure', st.measure);
+    if (st.sel != null) q.set('s', S[st.sel].code);
+    history.replaceState(null, '', '#' + q.toString().replace(/%2F/g, '/'));
+  }
+
+  // ---------- values ----------
+  const em = () => st.layer === 'crowd' ? st.measure : 'total';   // non-crowd layers always size by in + out
+  const val = (s, m = st.m, d = st.d, h = st.h, meas = em()) => {
+    const i = D.tap_in[m][d][s][h], o = D.tap_out[m][d][s][h];
+    return meas === 'in' ? i : meas === 'out' ? o : i + o;
+  };
+  const net = (s, h = st.h) => { const i = D.tap_in[st.m][st.d][s][h], o = D.tap_out[st.m][st.d][s][h]; return i + o ? (o - i) / (o + i) : 0; };
+  // One fixed size scale across every month/day-type/hour, so sliding is honest.
+  const vMax = {};
+  for (const meas of ['total', 'in', 'out']) {
+    let mx = 0;
+    D.months.forEach((_, m) => D.day_types.forEach((_, d) => S.forEach((_, s) => H.forEach((_, h) => { mx = Math.max(mx, val(s, m, d, h, meas)); }))));
+    vMax[meas] = mx;
+  }
+  const DIV = ['--div-n3', '--div-n2', '--div-n1', '--div-0', '--div-p1', '--div-p2', '--div-p3'];
+  const DIV_EDGES = [-0.6, -0.3, -0.1, 0.1, 0.3, 0.6];
+  const divColor = x => css(DIV[DIV_EDGES.filter(e => x >= e).length]);
+
+  // ---------- map ----------
+  const map = L.map('map', { zoomControl: true, attributionControl: true, preferCanvas: true, zoomSnap: 0.25 }).setView([1.352, 103.82], 11);
+  // Keyless OSM tiles, desaturated with CSS (see .basemap) so data colours carry the meaning.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17, minZoom: 10, className: 'basemap',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Data: LTA DataMall',
+  }).addTo(map);
+  map.fitBounds(L.latLngBounds(S.map(p => [p.lat, p.lon])), { padding: [16, 16] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { draw(); renderPanel(); renderStrip(); renderLegend(); });
+
+  // Custom canvas layer: full control over draw order, shapes and hit-testing.
+  const Dots = L.Layer.extend({
+    onAdd(m) { this._c = L.DomUtil.create('canvas', 'leaflet-zoom-hide'); m.getPanes().overlayPane.appendChild(this._c); m.on('moveend zoomend resize', this._reset, this); this._reset(); },
+    onRemove(m) { this._c.remove(); m.off('moveend zoomend resize', this._reset, this); },
+    _reset() {
+      const size = map.getSize(), tl = map.containerPointToLayerPoint([0, 0]), r = devicePixelRatio || 1;
+      L.DomUtil.setPosition(this._c, tl);
+      this._c.width = size.x * r; this._c.height = size.y * r; this._c.style.width = size.x + 'px'; this._c.style.height = size.y + 'px';
+      draw();
+    },
+  });
+  let drawn = []; // [{s, x, y, r}]
+  const dots = new Dots();        // assign before addTo: onAdd triggers draw()
+
+  function radius(s) {
+    const z = map.getZoom(), k = Math.pow(1.45, z - 11);
+    if (st.layer === 'type') return 5 * Math.min(k, 2);
+    const v = val(s); return v <= 0 ? 0 : Math.max(2, 22 * k * Math.sqrt(v / vMax[em()]));
+  }
+  function fill(s) {
+    if (st.layer === 'crowd') return css('--accent');
+    if (st.layer === 'flow') return divColor(net(s));
+    return css(CLUSTER_STYLE[clusterById[S[s].cluster].name].col);
+  }
+  function draw() {
+    const c = dots && dots._c; if (!c) return;
+    const ctx = c.getContext('2d'), r0 = devicePixelRatio || 1;
+    ctx.setTransform(r0, 0, 0, r0, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
+    const ring = css('--dot-ring');
+    drawn = S.map((p, s) => { const pt = map.latLngToContainerPoint([p.lat, p.lon]); return { s, x: pt.x, y: pt.y, r: radius(s) }; })
+      .filter(o => o.r > 0 && !(st.layer === 'type' && st.hidden.has(S[o.s].cluster)))
+      .sort((a, b) => b.r - a.r);
+    for (const o of drawn) {
+      const shape = st.layer === 'type' ? CLUSTER_STYLE[clusterById[S[o.s].cluster].name].shape : 'circle';
+      ctx.beginPath();
+      if (shape === 'square') ctx.rect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2); else ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx.globalAlpha = st.layer === 'crowd' ? 0.55 : 0.92;
+      ctx.fillStyle = fill(o.s); ctx.fill();
+      ctx.globalAlpha = 1; ctx.lineWidth = 1.5; ctx.strokeStyle = ring; ctx.stroke();
+      if (o.s === st.sel) { ctx.lineWidth = 2.5; ctx.strokeStyle = css('--ink'); ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 4, 0, Math.PI * 2); ctx.stroke(); }
+    }
+  }
+  function hit(pt) {
+    let best = null, bd = Infinity;
+    for (const o of drawn) { const d = Math.hypot(o.x - pt.x, o.y - pt.y); if (d <= Math.max(o.r, 8) + 6 && d < bd) { bd = d; best = o; } }
+    return best;
+  }
+  const tip = document.getElementById('tip');
+  function placeTip(cx, cy) {   // viewport coords; flip to stay on screen
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = (cx + 14 + w > innerWidth - 4 ? cx - w - 14 : cx + 14) + 'px';
+    tip.style.top = (cy + 12 + h > innerHeight - 4 ? cy - h - 12 : cy + 12) + 'px';
+  }
+  map.on('mousemove', e => {
+    const o = hit(e.containerPoint);
+    map.getContainer().style.cursor = o ? 'pointer' : '';
+    if (!o) { tip.style.display = 'none'; return; }
+    const s = o.s, p = S[s];
+    tip.replaceChildren();
+    const b = document.createElement('b');
+    const sub = document.createElement('div'); sub.className = 's';
+    if (st.layer === 'flow') { b.textContent = (net(s) >= 0 ? '+' : '') + net(s).toFixed(2) + ' net flow'; sub.textContent = `${fmt(D.tap_in[st.m][st.d][s][st.h])} in · ${fmt(D.tap_out[st.m][st.d][s][st.h])} out`; }
+    else if (st.layer === 'type') { b.textContent = clusterById[p.cluster].name; sub.textContent = p.code; }
+    else { b.textContent = fmtFull(val(s)); sub.textContent = { total: 'taps in + out', in: 'tap-ins', out: 'tap-outs' }[em()] + ', monthly total'; }
+    const nm = document.createElement('div'); nm.textContent = `${p.name} · ${hh(H[st.h])}`;
+    tip.append(b, sub, nm);
+    tip.style.display = 'block';
+    placeTip(e.originalEvent.clientX, e.originalEvent.clientY);
+  });
+  map.on('mouseout', () => { tip.style.display = 'none'; });
+  map.on('click', e => { const o = hit(e.containerPoint); if (o) select(o.s); });
+
+  // ---------- controls ----------
+  const monthSel = document.getElementById('month');
+  D.months.forEach((m, i) => monthSel.add(new Option(m.label, i)));
+  monthSel.value = st.m;
+  monthSel.onchange = () => { st.m = +monthSel.value; update(); };
+  const dt = document.getElementById('daytype');
+  D.day_types.forEach((d, i) => { const b = document.createElement('button'); b.textContent = d.label; b.dataset.v = i; dt.append(b); });
+  function seg(id, key, parse = x => x) {
+    const el = document.getElementById(id);
+    const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(parse(b.dataset.v) === st[key])));
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = parse(b.dataset.v); sync(); update(); });
+    sync(); return sync;
+  }
+  seg('daytype', 'd', Number); seg('layer', 'layer'); seg('measure', 'measure');
+
+  const hourIn = document.getElementById('hour');
+  hourIn.max = H.length - 1; hourIn.value = st.h;
+  hourIn.oninput = () => { st.h = +hourIn.value; update(); };
+  let timer = null; const playBtn = document.getElementById('play');
+  playBtn.onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play through the day'); return; }
+    playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause');
+    timer = setInterval(() => { st.h = (st.h + 1) % H.length; hourIn.value = st.h; update(); }, 900);
+  };
+
+  const dl = document.getElementById('stationlist');
+  S.forEach(p => { const o = document.createElement('option'); o.value = `${p.name} (${p.code})`; dl.append(o); });
+  document.getElementById('search').addEventListener('change', e => {
+    const s = S.findIndex(p => `${p.name} (${p.code})` === e.target.value || p.name.toLowerCase() === e.target.value.toLowerCase());
+    if (s >= 0) { select(s); map.setView([S[s].lat, S[s].lon], Math.max(map.getZoom(), 13)); }
+  });
+
+  function select(s) { st.sel = s; draw(); renderPanel(); writeHash(); }
+
+  // ---------- network strip ----------
+  function renderStrip() {
+    const svg = document.getElementById('strip'), W = svg.clientWidth || 600, Hh = 44, n = H.length, gap = 2;
+    const tot = H.map((_, h) => S.reduce((a, _, s) => a + val(s, st.m, st.d, h), 0));
+    const mx = Math.max(...tot), bw = (W - gap * (n - 1)) / n;
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    svg.replaceChildren();
+    const ns = 'http://www.w3.org/2000/svg';
+    tot.forEach((v, h) => {
+      const bh = Math.max(1, (Hh - 12) * v / mx), x = h * (bw + gap);
+      const r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', Hh - 12 - bh); r.setAttribute('width', bw); r.setAttribute('height', bh); r.setAttribute('rx', 2);
+      r.setAttribute('fill', h === st.h ? css('--ink') : css('--axis'));
+      const t = document.createElementNS(ns, 'title'); t.textContent = `${hh(H[h])}: ${fmtFull(v)} network taps (monthly total)`; r.append(t);
+      r.addEventListener('click', () => { st.h = h; hourIn.value = h; update(); });
+      svg.append(r);
+      if (H[h] % 3 === 0 || h === 0) {
+        const tx = document.createElementNS(ns, 'text');
+        tx.setAttribute('x', x + bw / 2); tx.setAttribute('y', Hh - 1); tx.setAttribute('text-anchor', 'middle');
+        tx.setAttribute('font-size', 10); tx.setAttribute('fill', css('--muted')); tx.textContent = H[h];
+        svg.append(tx);
+      }
+    });
+    document.getElementById('hourlabel').textContent = hh(H[st.h]);
+    const hs = document.getElementById('hourstat'); hs.replaceChildren();
+    const b = document.createElement('b'); b.textContent = fmtFull(tot[st.h]);
+    hs.append(b, document.createTextNode(` network ${({ total: 'taps', in: 'tap-ins', out: 'tap-outs' })[em()]} in this hour, ${D.months[st.m].label} ${D.day_types[st.d].label.toLowerCase()}s (monthly total)`));
+  }
+
+  // ---------- legend ----------
+  function renderLegend() {
+    const el = document.getElementById('legend'); el.replaceChildren();
+    const t = document.createElement('div'); t.className = 't'; el.append(t);
+    if (st.layer === 'crowd') {
+        t.textContent = 'Circle area = taps this hour';
+      const p = document.createElement('div'); p.className = 'muted'; p.textContent = `Fixed scale across months; largest circle = ${fmtFull(vMax[em()])} (monthly total).`; el.append(p);
+    } else if (st.layer === 'flow') {
+      t.textContent = 'Net flow = (out − in) / (out + in)';
+      const ramp = document.createElement('div'); ramp.className = 'ramp';
+      DIV.forEach(v => { const s = document.createElement('span'); s.style.background = css(v); ramp.append(s); });
+      const lab = document.createElement('div'); lab.className = 'ramp-l';
+      ['−1 more entering', '0', '+1 more exiting'].forEach(x => { const s = document.createElement('span'); s.textContent = x; lab.append(s); });
+      const p = document.createElement('div'); p.className = 'muted'; p.style.marginTop = '4px';
+      p.textContent = 'Morning: blue ≈ homes, red ≈ workplaces. Evening flips. Size = in + out.';
+      el.append(ramp, lab, p);
+    } else {
+      t.textContent = 'Station type (weekday rhythm, k-means) · click to isolate';
+      D.clusters.forEach(c => {
+        const sty = CLUSTER_STYLE[c.name];
+        const it = document.createElement('div'); it.className = 'leg-item'; it.tabIndex = 0; it.setAttribute('role', 'button');
+        it.setAttribute('aria-pressed', String(!st.hidden.has(c.id)));
+        const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = css(sty.col); if (sty.shape === 'square') sw.style.borderRadius = '1px';
+        const tx = document.createElement('span'); tx.textContent = `${c.name} (${c.n_stations})`;
+        it.append(sw, tx);
+        const toggle = () => {
+          const others = D.clusters.filter(x => x.id !== c.id).map(x => x.id);
+          const isolated = others.every(id => st.hidden.has(id));
+          st.hidden = isolated ? new Set() : new Set(others);
+          renderLegend(); draw();
+        };
+        it.onclick = toggle; it.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+        el.append(it);
+      });
+    }
+  }
+
+  // ---------- side panel ----------
+  const ns = 'http://www.w3.org/2000/svg';
+  function lineChart({ series, yFmt, marker, height = 130 }) {
+    const W = 320, Hh = height, padL = 34, padB = 18, padT = 6, padR = 6;
+    const all = series.flatMap(s => s.values), mx = Math.max(...all, 1) * 1.08;
+    const x = i => padL + (W - padL - padR) * i / (H.length - 1), y = v => padT + (Hh - padT - padB) * (1 - v / mx);
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    [0, 0.5, 1].forEach(f => {
+      const v = mx / 1.08 * f; svg.append(el('line', { x1: padL, x2: W - padR, y1: y(v), y2: y(v), stroke: css(f === 0 ? '--axis' : '--grid'), 'stroke-width': 1 }));
+      const t = el('text', { x: padL - 4, y: y(v) + 3, 'text-anchor': 'end', 'font-size': 10, fill: css('--muted') }); t.textContent = yFmt(v); svg.append(t);
+    });
+    H.forEach((h, i) => { if (h % 3 === 0) { const t = el('text', { x: x(i), y: Hh - 4, 'text-anchor': 'middle', 'font-size': 10, fill: css('--muted') }); t.textContent = h; svg.append(t); } });
+    svg.append(el('line', { x1: x(marker), x2: x(marker), y1: padT, y2: Hh - padB, stroke: css('--muted'), 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
+    series.forEach(s => svg.append(el('path', { d: s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(''), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash || '' })));
+    // crosshair + tooltip
+    const cross = el('line', { y1: padT, y2: Hh - padB, stroke: css('--ink-2'), 'stroke-width': 1, visibility: 'hidden' });
+    const dotsG = series.map(s => el('circle', { r: 4, fill: s.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }));
+    svg.append(cross, ...dotsG);
+    const hitR = el('rect', { x: padL, y: padT, width: W - padL - padR, height: Hh - padT - padB, fill: 'transparent' }); svg.append(hitR);
+    hitR.addEventListener('pointermove', e => {
+      const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width;
+      const i = Math.max(0, Math.min(H.length - 1, Math.round((px - padL) / (W - padL - padR) * (H.length - 1))));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      series.forEach((s, k) => { dotsG[k].setAttribute('cx', x(i)); dotsG[k].setAttribute('cy', y(s.values[i])); dotsG[k].setAttribute('visibility', 'visible'); });
+      tip.replaceChildren();
+      const head = document.createElement('div'); head.textContent = hh(H[i]); head.className = 's'; tip.append(head);
+      series.forEach(s => { const r = document.createElement('div'); const k = document.createElement('span'); k.className = 'key'; k.style.borderColor = s.color; if (s.dash) k.style.borderTopStyle = 'dashed'; const b2 = document.createElement('b'); b2.textContent = yFmt(s.values[i], true); const n = document.createElement('span'); n.className = 's'; n.textContent = ' ' + s.name; r.append(k, b2, n); tip.append(r); });
+      tip.style.display = 'block';
+      placeTip(e.clientX, e.clientY);
+    });
+    hitR.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); dotsG.forEach(d => d.setAttribute('visibility', 'hidden')); tip.style.display = 'none'; });
+    return svg;
+  }
+  function legendRow(items) {
+    const l = document.createElement('div'); l.className = 'legend';
+    items.forEach(([name, color, dash]) => { const s = document.createElement('span'); const k = document.createElement('span'); k.className = 'key'; k.style.borderColor = color; if (dash) k.style.borderTopStyle = 'dashed'; s.append(k, document.createTextNode(name)); l.append(s); });
+    return l;
+  }
+  const add = (parent, tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+
+  function renderPanel() {
+    const P = document.getElementById('panel'); P.replaceChildren();
+    if (st.sel == null) { renderOverview(P); return; }
+    const s = st.sel, p = S[s], cl = clusterById[p.cluster];
+    const back = add(P, 'button', '← All stations'); back.className = 'tag'; back.style.cursor = 'pointer'; back.style.background = 'transparent'; back.onclick = () => { st.sel = null; draw(); renderPanel(); writeHash(); };
+    add(P, 'h2', p.name).style.marginTop = '8px';
+    const tags = add(P, 'div');
+    add(tags, 'span', p.code, 'tag'); add(tags, 'span', cl.name, 'tag'); if (p.lrt) add(tags, 'span', 'LRT', 'tag');
+    const i = D.tap_in[st.m][st.d][s][st.h], o = D.tap_out[st.m][st.d][s][st.h];
+    const k = add(P, 'div', null, 'kpis');
+    [[fmt(i), 'tap-in'], [fmt(o), 'tap-out'], [(net(s) >= 0 ? '+' : '') + net(s).toFixed(2), 'net flow']].forEach(([v, l]) => { const c = add(k, 'div', null, 'kpi'); add(c, 'div', v, 'v'); add(c, 'div', `${l} · ${hh(H[st.h])}`, 'l'); });
+    add(P, 'div', `Monthly totals, ${D.months[st.m].label}, ${D.day_types[st.d].label.toLowerCase()}s.`, 'muted').style.fontSize = '11px';
+
+    add(P, 'h3', 'Tap-in vs tap-out by hour');
+    const c1 = add(P, 'div', null, 'chart');
+    c1.append(legendRow([['Tap-in', css('--in')], ['Tap-out', css('--out')]]));
+    c1.append(lineChart({ marker: st.h, yFmt: v => fmt(Math.round(v)), series: [
+      { name: 'tap-in', color: css('--in'), values: H.map((_, h) => D.tap_in[st.m][st.d][s][h]) },
+      { name: 'tap-out', color: css('--out'), values: H.map((_, h) => D.tap_out[st.m][st.d][s][h]) } ] }));
+
+    add(P, 'h3', 'Weekday vs weekend rhythm');
+    add(P, 'div', 'Each hour as % of that day type’s total taps, so the two lines compare shape, not size (weekday buckets hold ~2× the days).', 'muted').style.fontSize = '11px';
+    const share = d => { const v = H.map((_, h) => D.tap_in[st.m][d][s][h] + D.tap_out[st.m][d][s][h]); const t = v.reduce((a, b) => a + b, 0) || 1; return v.map(x => 100 * x / t); };
+    const c2 = add(P, 'div', null, 'chart');
+    c2.append(legendRow([['Weekday', css('--ink')], ['Weekend / holiday', css('--ink-2'), true]]));
+    c2.append(lineChart({ marker: st.h, height: 110, yFmt: (v, full) => v.toFixed(full ? 1 : 0) + '%', series: [
+      { name: 'weekday', color: css('--ink'), values: share(0) }, { name: 'weekend', color: css('--ink-2'), dash: '4 3', values: share(1) } ] }));
+
+    if (p.am_top_origin) {
+      add(P, 'h3', 'Weekday morning catchment (07–09)');
+      const top = S.find(x => x.code === p.am_top_origin);
+      add(P, 'p', `Trips arriving here in the morning peak come from ${p.am_origins_80} origin stations (80% of trips). Largest single origin: ${top ? top.name : p.am_top_origin}.`).style.margin = '0';
+    }
+  }
+
+  function renderOverview(P) {
+    add(P, 'h2', 'Network view');
+    add(P, 'p', 'Drag the hour slider or press play. Switch to “Home vs work” at 08:00 and again at 18:00 to watch the city flip. Click any station for its daily profile.', 'muted').style.margin = '4px 0 0';
+    const rows = S.map((p, s) => ({ s, p, v: val(s), n: net(s) })).sort((a, b) => b.v - a.v).slice(0, 15);
+    add(P, 'h3', `Busiest stations at ${hh(H[st.h])}`);
+    const t = add(P, 'table'); const th = add(t, 'thead'); const tr = add(th, 'tr');
+    add(tr, 'th', 'Station'); add(tr, 'th', { total: 'In + out', in: 'Tap-in', out: 'Tap-out' }[em()], 'n'); add(tr, 'th', 'Net', 'n');
+    const tb = add(t, 'tbody');
+    rows.forEach(r => { const row = add(tb, 'tr'); row.tabIndex = 0; add(row, 'td', r.p.name); add(row, 'td', fmtFull(r.v), 'n'); add(row, 'td', (r.n >= 0 ? '+' : '') + r.n.toFixed(2), 'n'); row.onclick = () => select(r.s); row.onkeydown = e => { if (e.key === 'Enter') select(r.s); }; });
+    add(P, 'div', `Monthly totals for ${D.months[st.m].label}, ${D.day_types[st.d].label.toLowerCase()}s. Net = (out − in)/(out + in).`, 'muted').style.fontSize = '11px';
+
+    const d = add(P, 'details');
+    add(d, 'summary', 'About the data');
+    [
+      'Source: LTA DataMall “Passenger Volume by Train Stations” and “Origin-Destination Train” for Aug, Sep and Oct 2026.',
+      'Values are monthly totals per day type, not daily averages. Months have different numbers of weekdays and weekend/holiday days, so compare months with care; the ratios (net flow, % of day) are not affected.',
+      'Interchanges are one node (e.g. Dhoby Ghaut NS24/NE6/CC1): transfers inside a station are not taps and are not counted.',
+      'No service 01:00–04:59, so those hours are absent. LRT stations are included.',
+      'Station locations: OpenStreetMap (ODbL). Station types: k-means (k = 5) on each station’s weekday 24-hour shape.',
+    ].forEach(x => add(d, 'p', x));
+  }
+
+  dots.addTo(map);
+  function update() { draw(); renderStrip(); renderLegend(); renderPanel(); document.getElementById('measure').style.display = st.layer === 'crowd' ? '' : 'none'; writeHash(); }
+  window.addEventListener('resize', renderStrip);
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+code,cluster,cluster_name,name
+BP10,1,Residential,Fajar
+BP11,1,Residential,Segar
+BP12,1,Residential,Jelapang
+BP13,1,Residential,Senja
+BP2,1,Residential,South View
+BP3,1,Residential,Keat Hong
+BP4,3,Balanced mixed-use,Teck Whye
+BP5,1,Residential,Phoenix
+BP6/DT1,1,Residential,Bukit Panjang
+BP7,1,Residential,Petir
+BP8,3,Balanced mixed-use,Pending
+BP9,1,Residential,Bangkit
+CC10/DT26,3,Balanced mixed-use,MacPherson
+CC11,2,Office hub,Tai Seng
+CC12,1,Residential,Bartley
+CC14,3,Balanced mixed-use,Lorong Chuan
+CC16,3,Balanced mixed-use,Marymount
+CC17/TE9,3,Balanced mixed-use,Caldecott
+CC19/DT9,3,Balanced mixed-use,Botanic Gardens
+CC2,0,"City centre, all-day",Bras Basah
+CC20,1,Residential,Farrer Road
+CC21,0,"City centre, all-day",Holland Village
+CC23,2,Office hub,one-north
+CC24,2,Office hub,Kent Ridge
+CC25,3,Balanced mixed-use,Haw Par Villa
+CC26,2,Office hub,Pasir Panjang
+CC27,2,Office hub,Labrador Park
+CC28,1,Residential,Telok Blangah
+CC3,0,"City centre, all-day",Esplanade
+CC30,3,Balanced mixed-use,Keppel
+CC31,1,Residential,Cantonment
+CC32,2,Office hub,Prince Edward Road
+CC34/DT16,0,"City centre, all-day",Bayfront
+CC4/DT15,2,Office hub,Promenade
+CC5,0,"City centre, all-day",Nicoll Highway
+CC6,0,"City centre, all-day",Stadium
+CC7,1,Residential,Mountbatten
+CC8,1,Residential,Dakota
+CG1/DT35,2,Office hub,Expo
+CG2,0,"City centre, all-day",Changi Airport
+DT10,3,Balanced mixed-use,Stevens
+DT13,0,"City centre, all-day",Rochor
+DT17,2,Office hub,Downtown
+DT18,2,Office hub,Telok Ayer
+DT2,3,Balanced mixed-use,Cashew
+DT20,0,"City centre, all-day",Fort Canning
+DT21,0,"City centre, all-day",Bencoolen
+DT22,1,Residential,Jalan Besar
+DT23,2,Office hub,Bendemeer
+DT24,1,Residential,Geylang Bahru
+DT25,3,Balanced mixed-use,Mattar
+DT27,3,Balanced mixed-use,Ubi
+DT28,3,Balanced mixed-use,Kaki Bukit
+DT29,1,Residential,Bedok North
+DT3,1,Residential,Hillview
+DT30,1,Residential,Bedok Reservoir
+DT31,1,Residential,Tampines West
+DT33,1,Residential,Tampines East
+DT34,3,Balanced mixed-use,Upper Changi
+DT4,1,Residential,Hume
+DT5,1,Residential,Beauty World
+DT6,3,Balanced mixed-use,King Albert Park
+DT7,3,Balanced mixed-use,Sixth Avenue
+DT8,3,Balanced mixed-use,Tan Kah Kee
+EW1,1,Residential,Pasir Ris
+EW10,1,Residential,Kallang
+EW11,3,Balanced mixed-use,Lavender
+EW12/DT14,0,"City centre, all-day",Bugis
+EW14/NS26,2,Office hub,Raffles Place
+EW15,2,Office hub,Tanjong Pagar
+EW16/NE3/TE17,3,Balanced mixed-use,Outram Park
+EW17,1,Residential,Tiong Bahru
+EW18,3,Balanced mixed-use,Redhill
+EW19,1,Residential,Queenstown
+EW2/DT32,1,Residential,Tampines
+EW20,3,Balanced mixed-use,Commonwealth
+EW21/CC22,2,Office hub,Buona Vista
+EW22,3,Balanced mixed-use,Dover
+EW23,3,Balanced mixed-use,Clementi
+EW24/NS1,0,"City centre, all-day",Jurong East
+EW25,1,Residential,Chinese Garden
+EW26,1,Residential,Lakeside
+EW27,1,Residential,Boon Lay
+EW28,1,Residential,Pioneer
+EW29,4,Industrial shift hub,Joo Koon
+EW3,1,Residential,Simei
+EW30,4,Industrial shift hub,Gul Circle
+EW31,4,Industrial shift hub,Tuas Crescent
+EW32,4,Industrial shift hub,Tuas West Road
+EW33,3,Balanced mixed-use,Tuas Link
+EW4,3,Balanced mixed-use,Tanah Merah
+EW5,1,Residential,Bedok
+EW6,1,Residential,Kembangan
+EW7,1,Residential,Eunos
+EW8/CC9,0,"City centre, all-day",Paya Lebar
+EW9,1,Residential,Aljunied
+NE1/CC29,0,"City centre, all-day",HarbourFront
+NE10,3,Balanced mixed-use,Potong Pasir
+NE11,3,Balanced mixed-use,Woodleigh
+NE12/CC13,1,Residential,Serangoon
+NE13,1,Residential,Kovan
+NE14,1,Residential,Hougang
+NE15,1,Residential,Buangkok
+NE16/STC,1,Residential,Sengkang
+NE17/PTC,1,Residential,Punggol
+NE18,0,"City centre, all-day",Punggol Coast
+NE4/DT19,0,"City centre, all-day",Chinatown
+NE5,0,"City centre, all-day",Clarke Quay
+NE7/DT12,0,"City centre, all-day",Little India
+NE8,0,"City centre, all-day",Farrer Park
+NE9,3,Balanced mixed-use,Boon Keng
+NS10,1,Residential,Admiralty
+NS11,1,Residential,Sembawang
+NS12,1,Residential,Canberra
+NS13,1,Residential,Yishun
+NS14,1,Residential,Khatib
+NS15,3,Balanced mixed-use,Yio Chu Kang
+NS16,1,Residential,Ang Mo Kio
+NS17/CC15,1,Residential,Bishan
+NS18,1,Residential,Braddell
+NS19,3,Balanced mixed-use,Toa Payoh
+NS2,1,Residential,Bukit Batok
+NS20,0,"City centre, all-day",Novena
+NS21/DT11,3,Balanced mixed-use,Newton
+NS23,0,"City centre, all-day",Somerset
+NS24/NE6/CC1,0,"City centre, all-day",Dhoby Ghaut
+NS25/EW13,0,"City centre, all-day",City Hall
+NS27/CC33/TE20,2,Office hub,Marina Bay
+NS28,3,Balanced mixed-use,Marina South Pier
+NS3,1,Residential,Bukit Gombak
+NS4/BP1,1,Residential,Choa Chu Kang
+NS5,1,Residential,Yew Tee
+NS7,1,Residential,Kranji
+NS8,1,Residential,Marsiling
+NS9/TE2,1,Residential,Woodlands
+PE1,1,Residential,Cove
+PE2,1,Residential,Meridian
+PE3,1,Residential,Coral Edge
+PE4,1,Residential,Riviera
+PE5,1,Residential,Kadaloor
+PE6,1,Residential,Oasis
+PE7,1,Residential,Damai
+PW1,0,"City centre, all-day",Sam Kee
+PW2,0,"City centre, all-day",Teck Lee
+PW3,1,Residential,Punggol Point
+PW4,1,Residential,Samudera
+PW5,1,Residential,Nibong
+PW6,1,Residential,Sumang
+PW7,1,Residential,Soo Teck
+SE1,1,Residential,Compassvale
+SE2,1,Residential,Rumbia
+SE3,1,Residential,Bakau
+SE4,1,Residential,Kangkar
+SE5,1,Residential,Ranggung
+SW1,3,Balanced mixed-use,Cheng Lim
+SW2,1,Residential,Farmway
+SW3,1,Residential,Kupang
+SW4,1,Residential,Thanggam
+SW5,1,Residential,Fernvale
+SW6,1,Residential,Layar
+SW7,1,Residential,Tongkang
+SW8,3,Balanced mixed-use,Renjong
+TE1,3,Balanced mixed-use,Woodlands North
+TE11,3,Balanced mixed-use,Stevens
+TE12,3,Balanced mixed-use,Napier
+TE13,0,"City centre, all-day",Orchard Boulevard
+TE14/NS22,0,"City centre, all-day",Orchard
+TE15,0,"City centre, all-day",Great World
+TE16,3,Balanced mixed-use,Havelock
+TE18,0,"City centre, all-day",Maxwell
+TE19,2,Office hub,Shenton Way
+TE22,0,"City centre, all-day",Gardens by the Bay
+TE23,1,Residential,Tanjong Rhu
+TE24,1,Residential,Katong Park
+TE25,1,Residential,Tanjong Katong
+TE26,0,"City centre, all-day",Marine Parade
+TE27,1,Residential,Marine Terrace
+TE28,1,Residential,Siglap
+TE29,1,Residential,Bayshore
+TE3,1,Residential,Woodlands South
+TE4,3,Balanced mixed-use,Springleaf
+TE5,1,Residential,Lentor
+TE6,1,Residential,Mayflower
+TE7,3,Balanced mixed-use,Bright Hill
+TE8,0,"City centre, all-day",Upper Thomson
