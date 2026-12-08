@@ -1,6 +1,6 @@
-# Singapore Rail Pulse
+# Singapore MRT Crowd
 
-**Where does Singapore go to work, and when does it come home?** This is an hour-by-hour analysis of ~270 million MRT/LRT tap-ins at all 185 stations, August–October 2026, built from LTA DataMall data with SQL (DuckDB) and Python and shown on an interactive map.
+**Where does majortiy of people go to work in Singapore, and where does the majority come home?** This is an hour-by-hour analysis of ~270 million MRT/LRT tap-ins of all 185 MRT and LRT stations, with data taken from August–October 2026, built from LTA DataMall data with SQL (DuckDB) and Python and shown on an interactive map.
 
 **▶ Live map:** `https://limyongzhan-oss.github.io/singapore-rail-crowd/`  ·  **Analysis:** [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb)
 
@@ -10,10 +10,10 @@
 
 ## Key findings
 
-1. **Work is concentrated, homes are spread out.** 10 of 185 stations (5%) receive **23.3%** of all weekday morning (07–09) exits. At Shenton Way, Raffles Place and Downtown, over 95% of morning taps are arrivals (net flow > +0.90).
+1. **Workplaces are concentrated, homes are spread out everywhere.** 10 of 185 stations (5%) receive **23.3%** of all weekday morning (07–09) exits. At Shenton Way, Raffles Place and Downtown, over 95% of morning taps are arrivals (net flow > +0.90).
 2. **The evening is the morning in reverse.** Across stations, morning and evening net flow correlate at **r = −0.90**.
 3. **Office hubs draw from the whole island.** The median office-hub station needs **48.5** origin stations to supply 80% of its morning arrivals; a residential station needs **23.5**. Raffles Place takes trips from 180 of 184 other stations.
-4. **Stations cluster into 5 types by daily rhythm alone** (k-means on 24-hour profiles): 92 residential, 41 balanced mixed-use, 32 city-centre/all-day, 16 office hubs, 4 Tuas industrial shift stations.
+4. **Stations are clustered into 5 types by daily rhythm ** (k-means on 24-hour profiles): 92 residential, 41 balanced mixed-use, 32 city-centre/all-day, 16 office hubs, 4 Tuas industrial shift stations.
 5. **A calendar trap:** September weekend ridership is 30% below August as a monthly total. This is not a demand drop: September has 8 weekend/holiday days, August has 11.
 
 ## The map
