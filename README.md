@@ -2,7 +2,7 @@
 
 **Where does Singapore go to work, and when does it come home?** This is an hour-by-hour analysis of ~270 million MRT/LRT tap-ins at all 185 stations, August–October 2026, built from LTA DataMall data with SQL (DuckDB) and Python and shown on an interactive map.
 
-**▶ Live map:** `https://<your-github-username>.github.io/<repo-name>/`  ·  **Analysis:** [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb)
+**▶ Live map:** `[https://<your-github-username>.github.io/<repo-name>/](https://limyongzhan-oss.github.io/singapore-rail-crowd/)`  ·  **Analysis:** [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb)
 
 | 08:00 weekday: red = people arriving (workplaces) | 18:00 weekday: the city flips |
 |---|---|
