@@ -11,10 +11,10 @@
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
   --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6;
-  --in: #2a78d6; --out: #e34948;
+  --in: #2a78d6; --out: #e34948; --total: #5f5e59;
   --div-n3: #184f95; --div-n2: #3987e5; --div-n1: #9ec5f4; --div-0: #f0efec;
   --div-p1: #f3b6b1; --div-p2: #e34948; --div-p3: #a3292a;
-  --c-res: #2a78d6; --c-work: #eb6834; --c-city: #1baf7a; --c-mixed: #a8a69e;
+  --c-res: #2a78d6; --c-mixed: #eda100; --c-city: #1baf7a; --c-office: #e34948; --c-ind: #4a3aa7;
   --dot-ring: #fcfcfb;
 }
 @media (prefers-color-scheme: dark) {
@@ -22,10 +22,10 @@
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5;
-    --in: #3987e5; --out: #e66767;
+    --in: #3987e5; --out: #e66767; --total: #c9c7bd;
     --div-n3: #1c5cab; --div-n2: #3987e5; --div-n1: #86b6ef; --div-0: #383835;
     --div-p1: #b65454; --div-p2: #e66767; --div-p3: #f3a3a0;
-    --c-res: #3987e5; --c-work: #d95926; --c-city: #199e70; --c-mixed: #6f6e68;
+    --c-res: #3987e5; --c-mixed: #c98500; --c-city: #199e70; --c-office: #e34948; --c-ind: #9440c8;
     --dot-ring: #1a1a19;
   }
 }
@@ -33,10 +33,10 @@
   color-scheme: dark;
   --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5;
-  --in: #3987e5; --out: #e66767;
+  --in: #3987e5; --out: #e66767; --total: #c9c7bd;
   --div-n3: #1c5cab; --div-n2: #3987e5; --div-n1: #86b6ef; --div-0: #383835;
   --div-p1: #b65454; --div-p2: #e66767; --div-p3: #f3a3a0;
-  --c-res: #3987e5; --c-work: #d95926; --c-city: #199e70; --c-mixed: #6f6e68;
+  --c-res: #3987e5; --c-mixed: #c98500; --c-city: #199e70; --c-office: #e34948; --c-ind: #9440c8;
   --dot-ring: #1a1a19;
 }
 * { box-sizing: border-box; }
@@ -95,6 +95,12 @@ tbody tr:hover { background: var(--grid); }
 details { margin-top: 14px; color: var(--ink-2); font-size: 12px; }
 summary { cursor: pointer; color: var(--ink); font-weight: 600; }
 .muted { color: var(--muted); }
+#measure button::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--total); }
+#measure button[data-v="in"]::before { background: var(--in); }
+#measure button[data-v="out"]::before { background: var(--out); }
+.code { display: inline-block; font-size: 11px; font-weight: 650; color: #fff; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+.line-key { width: 18px; height: 4px; border-radius: 2px; flex: none; }
+.line-item { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
 .mapwrap { position: relative; flex: 1; display: flex; min-height: 0; }
 .layout > *, .mapcol > * { min-width: 0; }
 .basemap { filter: grayscale(1) contrast(.9) opacity(.55); }
@@ -119,6 +125,7 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
   <label class="ctl">Month <select id="month"></select></label>
   <div class="seg" id="daytype" role="group" aria-label="Day type"></div>
   <div class="seg" id="layer" role="group" aria-label="Map layer">
+    <button data-v="lines">MRT map</button>
     <button data-v="crowd">Crowd</button>
     <button data-v="flow">Home vs work</button>
     <button data-v="type">Station types</button>
@@ -128,6 +135,7 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
     <button data-v="in">Tap-in</button>
     <button data-v="out">Tap-out</button>
   </div>
+  <label class="ctl" id="railctl"><input id="rail" type="checkbox"> Show lines</label>
   <label class="ctl">Station <input id="search" type="search" list="stationlist" placeholder="e.g. Raffles Place"></label>
   <datalist id="stationlist"></datalist>
 </div>
@@ -156,37 +164,48 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
 <script>
 (async function () {
   const D = await (await fetch('data/rail.json')).json();
+  // Track shapes + LTA line colours. The data layers still work if this file is missing.
+  const LINES = await fetch('data/lines.json').then(r => r.ok ? r.json() : { lines: [] }).then(j => j.lines).catch(() => []);
   const H = D.hours, S = D.stations;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
   const fmtFull = n => n.toLocaleString('en-SG');
   const hh = h => String(h).padStart(2, '0') + ':00';
 
-  // Cluster -> visual. Three validated hues + neutral grey; Industrial shares the
-  // "work" hue with Office hub and is told apart by a square marker.
+  // Cluster -> visual. Same colours and shapes as the notebook. The shape is a second
+  // cue, because some of the five colours are close for colour-blind readers.
   const CLUSTER_STYLE = {
     'Residential': { col: '--c-res', shape: 'circle' },
-    'Office hub': { col: '--c-work', shape: 'circle' },
-    'Industrial shift hub': { col: '--c-work', shape: 'square' },
-    'City centre, all-day': { col: '--c-city', shape: 'circle' },
-    'Balanced mixed-use': { col: '--c-mixed', shape: 'circle' },
+    'Balanced mixed-use': { col: '--c-mixed', shape: 'up' },
+    'City centre, all-day': { col: '--c-city', shape: 'diamond' },
+    'Office hub': { col: '--c-office', shape: 'down' },
+    'Industrial shift hub': { col: '--c-ind', shape: 'square' },
+  };
+  // Polygon corners in units of the marker radius (circle is drawn as an arc).
+  const SHAPES = {
+    up: [[0, -1.35], [1.25, 0.85], [-1.25, 0.85]],
+    down: [[0, 1.35], [1.25, -0.85], [-1.25, -0.85]],
+    diamond: [[0, -1.35], [1.35, 0], [0, 1.35], [-1.35, 0]],
+    square: [[-1, -1], [1, -1], [1, 1], [-1, 1]],
   };
   const clusterById = Object.fromEntries(D.clusters.map(c => [c.id, c]));
 
-  const st = { m: D.months.length - 1, d: 0, h: H.indexOf(8), layer: 'flow', measure: 'total', sel: null, hidden: new Set() };
+  const st = { m: D.months.length - 1, d: 0, h: H.indexOf(8), layer: 'flow', measure: 'total', rail: true, sel: null, hidden: new Set() };
   // Shareable state in the URL hash, e.g. #m=202608&d=WE&h=18&layer=type&s=EW14/NS26
   (function readHash() {
     const q = new URLSearchParams(location.hash.slice(1));
     const mi = D.months.findIndex(x => x.id === q.get('m')); if (mi >= 0) st.m = mi;
     const di = D.day_types.findIndex(x => x.id === q.get('d')); if (di >= 0) st.d = di;
     const hi = H.indexOf(+q.get('h')); if (q.has('h') && hi >= 0) st.h = hi;
-    if (['crowd', 'flow', 'type'].includes(q.get('layer'))) st.layer = q.get('layer');
+    if (q.get('rail') === '0') st.rail = false;
+    if (['lines', 'crowd', 'flow', 'type'].includes(q.get('layer'))) st.layer = q.get('layer');
     if (['total', 'in', 'out'].includes(q.get('measure'))) st.measure = q.get('measure');
     const si = S.findIndex(x => x.code === q.get('s')); if (si >= 0) st.sel = si;
   })();
   function writeHash() {
     const q = new URLSearchParams({ m: D.months[st.m].id, d: D.day_types[st.d].id, h: H[st.h], layer: st.layer });
     if (st.layer === 'crowd') q.set('measure', st.measure);
+    if (!st.rail) q.set('rail', '0');
     if (st.sel != null) q.set('s', S[st.sel].code);
     history.replaceState(null, '', '#' + q.toString().replace(/%2F/g, '/'));
   }
@@ -219,6 +238,38 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
   map.fitBounds(L.latLngBounds(S.map(p => [p.lat, p.lon])), { padding: [16, 16] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { draw(); renderPanel(); renderStrip(); renderLegend(); });
 
+  // ---------- rail lines ----------
+  const lineOf = code => { const pre = code.match(/^[A-Z]+/)[0]; return LINES.find(l => l.prefixes.includes(pre)); };
+  const lineColor = code => lineOf(code)?.color || css('--muted');
+  map.createPane('rail').style.zIndex = 350;   // above tiles, below station markers
+  const railRenderer = L.canvas({ pane: 'rail' });
+  const rail = L.layerGroup(LINES.flatMap(l => l.paths.map(p => L.polyline(p, { renderer: railRenderer, color: l.color, interactive: false }))));
+  function renderRail() {
+    const full = st.layer === 'lines';
+    if (!full && !st.rail) { rail.remove(); return; }
+    rail.addTo(map);
+    rail.eachLayer(p => p.setStyle({ weight: full ? 4 : 2.5, opacity: full ? 1 : 0.5 }));
+  }
+  // Station code pills and names, skipping any that would overlap one already drawn.
+  function drawLabels(ctx) {
+    const z = map.getZoom(); if (z < 12.75) return;
+    const used = [], size = map.getSize();
+    ctx.font = '600 10px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const order = [...drawn].sort((a, b) => (b.s === st.sel) - (a.s === st.sel) || b.r - a.r);
+    for (const o of order) {
+      if (o.x < 0 || o.y < 0 || o.x > size.x || o.y > size.y) continue;
+      const p = S[o.s], codes = p.code.split('/'), ws = codes.map(c => ctx.measureText(c).width + 8);
+      const name = z >= 13.75 ? p.name : '';
+      const pills = ws.reduce((a, b) => a + b + 1, 0), w = Math.max(pills, name ? ctx.measureText(name).width : 0), h = name ? 28 : 14;
+      const box = { x: o.x + o.r + 4, y: o.y - h / 2, w, h };
+      if (used.some(u => box.x < u.x + u.w && u.x < box.x + box.w && box.y < u.y + u.h && u.y < box.y + box.h)) continue;
+      used.push(box);
+      let x = box.x;
+      codes.forEach((c, i) => { ctx.fillStyle = lineColor(c); ctx.fillRect(x, box.y, ws[i], 14); ctx.fillStyle = '#fff'; ctx.fillText(c, x + 4, box.y + 7.5); x += ws[i] + 1; });
+      if (name) { ctx.lineWidth = 3; ctx.strokeStyle = css('--surface'); ctx.strokeText(name, box.x, box.y + 22); ctx.fillStyle = css('--ink'); ctx.fillText(name, box.x, box.y + 22); }
+    }
+  }
+
   // Custom canvas layer: full control over draw order, shapes and hit-testing.
   const Dots = L.Layer.extend({
     onAdd(m) { this._c = L.DomUtil.create('canvas', 'leaflet-zoom-hide'); m.getPanes().overlayPane.appendChild(this._c); m.on('moveend zoomend resize', this._reset, this); this._reset(); },
@@ -235,11 +286,13 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
 
   function radius(s) {
     const z = map.getZoom(), k = Math.pow(1.45, z - 11);
+    if (st.layer === 'lines') return (S[s].code.includes('/') ? 5 : 3.5) * Math.min(Math.max(k, 0.9), 1.8);
     if (st.layer === 'type') return 5 * Math.min(k, 2);
     const v = val(s); return v <= 0 ? 0 : Math.max(2, 22 * k * Math.sqrt(v / vMax[em()]));
   }
   function fill(s) {
-    if (st.layer === 'crowd') return css('--accent');
+    if (st.layer === 'lines') return lineColor(S[s].code.split('/')[0]);
+    if (st.layer === 'crowd') return css('--' + st.measure);   // --total, --in, --out
     if (st.layer === 'flow') return divColor(net(s));
     return css(CLUSTER_STYLE[clusterById[S[s].cluster].name].col);
   }
@@ -254,12 +307,19 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
     for (const o of drawn) {
       const shape = st.layer === 'type' ? CLUSTER_STYLE[clusterById[S[o.s].cluster].name].shape : 'circle';
       ctx.beginPath();
-      if (shape === 'square') ctx.rect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2); else ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      if (SHAPES[shape]) { SHAPES[shape].forEach(([dx, dy], i) => ctx[i ? 'lineTo' : 'moveTo'](o.x + dx * o.r, o.y + dy * o.r)); ctx.closePath(); }
+      else ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
       ctx.globalAlpha = st.layer === 'crowd' ? 0.55 : 0.92;
       ctx.fillStyle = fill(o.s); ctx.fill();
       ctx.globalAlpha = 1; ctx.lineWidth = 1.5; ctx.strokeStyle = ring; ctx.stroke();
+      if (st.layer === 'lines') {   // one slice per line serving the station
+        const codes = S[o.s].code.split('/'), step = Math.PI * 2 / codes.length;
+        codes.forEach((code, i) => { ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.arc(o.x, o.y, o.r, i * step - Math.PI / 2, (i + 1) * step - Math.PI / 2); ctx.fillStyle = lineColor(code); ctx.fill(); });
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.stroke();
+      }
       if (o.s === st.sel) { ctx.lineWidth = 2.5; ctx.strokeStyle = css('--ink'); ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 4, 0, Math.PI * 2); ctx.stroke(); }
     }
+    if (st.layer === 'lines') drawLabels(ctx);
   }
   function hit(pt) {
     let best = null, bd = Infinity;
@@ -280,10 +340,11 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
     tip.replaceChildren();
     const b = document.createElement('b');
     const sub = document.createElement('div'); sub.className = 's';
-    if (st.layer === 'flow') { b.textContent = (net(s) >= 0 ? '+' : '') + net(s).toFixed(2) + ' net flow'; sub.textContent = `${fmt(D.tap_in[st.m][st.d][s][st.h])} in · ${fmt(D.tap_out[st.m][st.d][s][st.h])} out`; }
+    if (st.layer === 'lines') { b.textContent = p.name; sub.textContent = [...new Set(p.code.split('/').map(c => lineOf(c)?.name))].join(' · '); }
+    else if (st.layer === 'flow') { b.textContent = (net(s) >= 0 ? '+' : '') + net(s).toFixed(2) + ' net flow'; sub.textContent = `${fmt(D.tap_in[st.m][st.d][s][st.h])} in · ${fmt(D.tap_out[st.m][st.d][s][st.h])} out`; }
     else if (st.layer === 'type') { b.textContent = clusterById[p.cluster].name; sub.textContent = p.code; }
     else { b.textContent = fmtFull(val(s)); sub.textContent = { total: 'taps in + out', in: 'tap-ins', out: 'tap-outs' }[em()] + ', monthly total'; }
-    const nm = document.createElement('div'); nm.textContent = `${p.name} · ${hh(H[st.h])}`;
+    const nm = document.createElement('div'); nm.textContent = st.layer === 'lines' ? p.code : `${p.name} · ${hh(H[st.h])}`;
     tip.append(b, sub, nm);
     tip.style.display = 'block';
     placeTip(e.originalEvent.clientX, e.originalEvent.clientY);
@@ -304,6 +365,9 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = parse(b.dataset.v); sync(); update(); });
     sync(); return sync;
   }
+  const railIn = document.getElementById('rail');
+  railIn.checked = st.rail;
+  railIn.onchange = () => { st.rail = railIn.checked; update(); };
   seg('daytype', 'd', Number); seg('layer', 'layer'); seg('measure', 'measure');
 
   const hourIn = document.getElementById('hour');
@@ -358,11 +422,25 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
   function renderLegend() {
     const el = document.getElementById('legend'); el.replaceChildren();
     const t = document.createElement('div'); t.className = 't'; el.append(t);
-    if (st.layer === 'crowd') {
-        t.textContent = 'Circle area = taps this hour';
+    if (st.layer === 'lines') {
+      t.textContent = 'MRT / LRT lines (LTA map colours)';
+      const seen = new Set();
+      [...LINES].reverse().forEach(l => {
+        const label = l.color === lineColor('BP1') ? 'LRT (Bukit Panjang, Sengkang, Punggol)' : l.name;
+        if (seen.has(label)) return; seen.add(label);
+        const it = document.createElement('div'); it.className = 'line-item';
+        const k = document.createElement('span'); k.className = 'line-key'; k.style.background = l.color;
+        const tx = document.createElement('span'); tx.textContent = label; it.append(k, tx); el.append(it);
+      });
+      const p = document.createElement('div'); p.className = 'muted'; p.style.marginTop = '4px'; p.textContent = 'Zoom in for station codes and names.'; el.append(p);
+    } else if (st.layer === 'crowd') {
+        t.textContent = { total: 'How busy: tap-ins + tap-outs', in: 'People entering: tap-ins', out: 'People exiting: tap-outs' }[st.measure];
+      const sw = document.createElement('div'); sw.className = 'line-item';
+      const dot = document.createElement('span'); dot.className = 'swatch'; dot.style.background = css('--' + st.measure);
+      const lb = document.createElement('span'); lb.textContent = 'Circle area = taps this hour'; sw.append(dot, lb); el.append(sw);
       const p = document.createElement('div'); p.className = 'muted'; p.textContent = `Fixed scale across months; largest circle = ${fmtFull(vMax[em()])} (monthly total).`; el.append(p);
     } else if (st.layer === 'flow') {
-      t.textContent = 'Net flow = (out − in) / (out + in)';
+      t.textContent = 'Which way: net flow = (out − in) / (out + in)';
       const ramp = document.createElement('div'); ramp.className = 'ramp';
       DIV.forEach(v => { const s = document.createElement('span'); s.style.background = css(v); ramp.append(s); });
       const lab = document.createElement('div'); lab.className = 'ramp-l';
@@ -376,7 +454,7 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
         const sty = CLUSTER_STYLE[c.name];
         const it = document.createElement('div'); it.className = 'leg-item'; it.tabIndex = 0; it.setAttribute('role', 'button');
         it.setAttribute('aria-pressed', String(!st.hidden.has(c.id)));
-        const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = css(sty.col); if (sty.shape === 'square') sw.style.borderRadius = '1px';
+        const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = css(sty.col); if (SHAPES[sty.shape]) { sw.style.borderRadius = '0'; sw.style.clipPath = `polygon(${SHAPES[sty.shape].map(([x, y]) => `${50 + x * 37}% ${50 + y * 37}%`).join(',')})`; }
         const tx = document.createElement('span'); tx.textContent = `${c.name} (${c.n_stations})`;
         it.append(sw, tx);
         const toggle = () => {
@@ -439,7 +517,7 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
     const back = add(P, 'button', '← All stations'); back.className = 'tag'; back.style.cursor = 'pointer'; back.style.background = 'transparent'; back.onclick = () => { st.sel = null; draw(); renderPanel(); writeHash(); };
     add(P, 'h2', p.name).style.marginTop = '8px';
     const tags = add(P, 'div');
-    add(tags, 'span', p.code, 'tag'); add(tags, 'span', cl.name, 'tag'); if (p.lrt) add(tags, 'span', 'LRT', 'tag');
+    p.code.split('/').forEach(c => { add(tags, 'span', c, 'code').style.background = lineColor(c); }); add(tags, 'span', cl.name, 'tag'); if (p.lrt) add(tags, 'span', 'LRT', 'tag');
     const i = D.tap_in[st.m][st.d][s][st.h], o = D.tap_out[st.m][st.d][s][st.h];
     const k = add(P, 'div', null, 'kpis');
     [[fmt(i), 'tap-in'], [fmt(o), 'tap-out'], [(net(s) >= 0 ? '+' : '') + net(s).toFixed(2), 'net flow']].forEach(([v, l]) => { const c = add(k, 'div', null, 'kpi'); add(c, 'div', v, 'v'); add(c, 'div', `${l} · ${hh(H[st.h])}`, 'l'); });
@@ -483,14 +561,16 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; }
     [
       'Source: LTA DataMall “Passenger Volume by Train Stations” and “Origin-Destination Train” for Aug, Sep and Oct 2026.',
       'Values are monthly totals per day type, not daily averages. Months have different numbers of weekdays and weekend/holiday days, so compare months with care; the ratios (net flow, % of day) are not affected.',
-      'Interchanges are one node (e.g. Dhoby Ghaut NS24/NE6/CC1): transfers inside a station are not taps and are not counted.',
+      'Interchanges are one node (e.g. Dhoby Ghaut NS24/NE6/CC1): transfers inside the fare gates are not taps and are not counted.',
+      'Exception: changing lines at Newton (NS21/DT11) means tapping out and in again, so its counts include transfers and one journey can appear as two trips.',
       'No service 01:00–04:59, so those hours are absent. LRT stations are included.',
+      'Line colours: LTA system map. Track shapes: OpenStreetMap.',
       'Station locations: OpenStreetMap (ODbL). Station types: k-means (k = 5) on each station’s weekday 24-hour shape.',
     ].forEach(x => add(d, 'p', x));
   }
 
   dots.addTo(map);
-  function update() { draw(); renderStrip(); renderLegend(); renderPanel(); document.getElementById('measure').style.display = st.layer === 'crowd' ? '' : 'none'; writeHash(); }
+  function update() { renderRail(); document.getElementById('railctl').style.display = st.layer === 'lines' ? 'none' : ''; draw(); renderStrip(); renderLegend(); renderPanel(); document.getElementById('measure').style.display = st.layer === 'crowd' ? '' : 'none'; writeHash(); }
   window.addEventListener('resize', renderStrip);
   update();
 })();

@@ -20,7 +20,8 @@
 
 - **Hour slider + play:** step through 00:00–23:00 and watch flows move.
 - **Month and day type:** Aug / Sep / Oct 2026, weekday vs weekend/holiday.
-- **Three layers:**
+- **MRT map:** every MRT/LRT line in its LTA system-map colour, with station codes and names as you zoom in. The other layers can show the lines underneath.
+- **Three data layers:**
   - **Crowd:** circle area = taps this hour.
   - **Home vs work:** colour = net flow = (out − in)/(out + in).
   - **Station types:** colour = k-means cluster.
@@ -49,7 +50,7 @@ OpenStreetMap ──► 01_build_stations.py ──► data/stations.csv
 ## Method notes and caveats
 
 - **Monthly totals, not daily averages.** LTA publishes each day type's month as one total. Raw volumes are labelled as monthly totals everywhere. Comparisons across months or day types use ratios (net flow, % of day), which the day count cancels out of.
-- **Interchanges are single nodes.** Transfers inside a station generate no taps.
+- **Interchanges are single nodes.** Transfers inside the fare gates generate no taps. **Newton is an exception:** changing between the North South and Downtown lines means tapping out and in again. Newton's counts therefore include transfers, and one journey through it can appear as two trips (Bukit Panjang → Newton: 80,968 weekday 07–09 trips; Bukit Panjang → Novena: 42).
 - **Entry/exit ≠ true origin/destination.** A bus leg before or after the train is invisible.
 - **Clustering:** silhouette is 0.366 at k = 3 and 0.358 at k = 5, effectively tied. I chose k = 5 because it separates real station types that k = 3 merges. A silhouette of ~0.36 means the groups overlap: stations sit on a continuum.
 
@@ -65,11 +66,26 @@ python 01_build_stations.py   # needs internet (OpenStreetMap Overpass API)
 python 02_build.py            # prints checks, ends with ALL CHECKS PASSED
 python 03_cluster.py
 python 04_export_web.py
+python 05_build_lines.py       # needs internet; track shapes for the map
 cd .. && python -m http.server -d docs 8000   # open http://localhost:8000
 ```
+
+## APIs and external services
+
+With thanks to the services this project calls. None of them needs an API key.
+
+| Service | Called by | When | Used for |
+|---|---|---|---|
+| [Overpass API](https://overpass-api.de/) (OpenStreetMap data) | `pipeline/01_build_stations.py`, `pipeline/05_build_lines.py` | Building the data | Station coordinates and track shapes |
+| [maps.mail.ru Overpass instance](https://maps.mail.ru/osm/tools/overpass/) | `pipeline/05_build_lines.py` | Only if the main Overpass server fails | Backup source for track shapes |
+| [OpenStreetMap tile server](https://operations.osmfoundation.org/policies/tiles/) | `docs/index.html` | Each time the map is viewed | Basemap images |
+| [cdnjs](https://cdnjs.com/) | `docs/index.html` | Each time the map is viewed | Serves the Leaflet library |
+
+Ridership data is **not** fetched by API: the CSV files are downloaded by hand from LTA DataMall (see [Reproduce](#reproduce)).
 
 ## Sources and licences
 
 - Ridership: [LTA DataMall](https://datamall.lta.gov.sg/), Singapore Open Data Licence.
 - Station locations and basemap: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
+- Line colours: read from the LTA MRT/LRT system map. Track shapes: OpenStreetMap.
 - Map library: [Leaflet](https://leafletjs.com/) 1.9.4.
